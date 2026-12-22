@@ -551,3 +551,26 @@ assert_eq 3 "$rc" "non-empty physical target dir returns 3"
 rc=0
 FAKE_DATADIR="$WORK/no-such-datadir" MYTB_PHYSICAL_BIN="$WORK/bin/fake-xtrabackup" "$ENTRY" backup physical -o "$WORK/phys-baddd" >/dev/null 2>&1 || rc=$?
 assert_eq 3 "$rc" "inaccessible datadir returns 3"
+
+# CASE: 通用能力 mysql_classify_error / mysql_dsn_parse（错误归类与 DSN 解析）
+mytb_helper() {
+  bash -c '. "$1/lib/bootstrap.sh" >/dev/null 2>&1 || exit 99; shift; "$@"' _ "$TEST_ROOT" "$@"
+}
+assert_eq "auth" "$(mytb_helper mysql_classify_error "ERROR 1045 (28000): Access denied for user 'a'@'b' (using password: YES)")" "Access denied maps to auth"
+assert_eq "database" "$(mytb_helper mysql_classify_error "ERROR 1049 (42000): Unknown database 'foo'")" "Unknown database maps to database"
+assert_eq "network" "$(mytb_helper mysql_classify_error "ERROR 2002 (HY000): Can't connect to local MySQL server through socket")" "Can't connect maps to network"
+assert_eq "network" "$(mytb_helper mysql_classify_error "ERROR 2005 (HY000): Unknown MySQL server host 'db'")" "Unknown server host maps to network"
+assert_eq "timeout" "$(mytb_helper mysql_classify_error "ERROR 2013 (HY000): Lost connection to MySQL server during query (timed out)")" "timed out wins over network text"
+assert_eq "other" "$(mytb_helper mysql_classify_error "ERROR 1064 (42000): You have an error in your SQL syntax")" "unknown error maps to other"
+
+assert_eq "$(printf 'iam\tsecret\tmysql\t3306\tiam')" "$(mytb_helper mysql_dsn_parse 'iam:secret@tcp(mysql:3306)/iam?parseTime=true')" "plain DSN"
+assert_eq "$(printf 'jianmu\t\t2001:db8::1\t3306\tjianmu')" "$(mytb_helper mysql_dsn_parse 'jianmu:@tcp([2001:db8::1]:3306)/jianmu')" "IPv6 DSN with empty password"
+assert_eq "$(printf 'u\tp@ss:w\t127.0.0.1\t3306\tdb')" "$(mytb_helper mysql_dsn_parse 'u:p@ss:w@tcp(127.0.0.1:3306)/db')" "password may contain : and @"
+assert_exit_code 1 mytb_helper mysql_dsn_parse 'postgres://u:p@db/x'
+assert_exit_code 1 mytb_helper mysql_dsn_parse 'u@tcp(host:3306)/db'
+assert_exit_code 1 mytb_helper mysql_dsn_parse 'u:p@tcp(host)/db'
+assert_exit_code 1 mytb_helper mysql_dsn_parse 'u:p@tcp(host:70000)/db'
+assert_exit_code 1 mytb_helper mysql_dsn_parse 'u:p@tcp(host:0)/db'
+assert_exit_code 1 mytb_helper mysql_dsn_parse 'u:p@tcp(host:3306)/bad-name'
+assert_exit_code 1 mytb_helper mysql_dsn_parse 'u:p@unix(/tmp/mysql.sock)/db'
+
