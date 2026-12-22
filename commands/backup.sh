@@ -109,7 +109,9 @@ _backup_create() {
     fi
     log_error "备份失败（实例 $MYTB_I_NAME，rc=$__rc）"
     rm -f "$__errf" "$__sqlfile"
-    case "$__errtxt" in *"Can't connect"* | *"Connection refused"* | *"timed out"*) return "$SK_NET" ;; esac
+    case "$(mysql_classify_error "$__errtxt")" in
+      network | timeout) return "$SK_NET" ;;
+    esac
     return "$SK_ERR"
   fi
   rm -f "$__errf"

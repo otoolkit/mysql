@@ -147,6 +147,87 @@ mysql_conn_args() {
   mysql_client_args_build
 }
 
+# ---------- 错误归类与 DSN 解析 ----------
+
+# mysql_classify_error TEXT —— 把客户端 stderr 文本归成一类
+# 输出一行：auth | database | network | timeout | other
+# 调用方按类别给提示或映射退出码（network/timeout → SK_NET，其余 → SK_ERR）。
+# 分类顺序：先超时（连接超时文案常同时含 "Can't connect"），再认证/库/网络。
+mysql_classify_error() {
+  local __txt=${1:-}
+  case "$__txt" in
+    *"timed out"* | *"Timeout"* | *"timeout expired"*)
+      printf 'timeout\n'
+      ;;
+    *"Access denied"* | *"using password"* | *"not allowed to connect"* | *"authentication plugin"*)
+      printf 'auth\n'
+      ;;
+    *"Unknown database"*)
+      printf 'database\n'
+      ;;
+    *"Can't connect"* | *"Connection refused"* | *"Lost connection"* | \
+    *"Unknown server host"* | *"Unknown MySQL server host"* | \
+    *"Name or service not known"* | *"No route to host"* | \
+    *"Network is unreachable"* | *"getaddrinfo"*)
+      printf 'network\n'
+      ;;
+    *) printf 'other\n' ;;
+  esac
+  return 0
+}
+
+# mysql_dsn_parse DSN —— 解析 Go MySQL DSN（user:pass@tcp(host:port)/db?params）
+# 成功时 stdout 输出一行 TAB 分隔：user<TAB>password<TAB>host<TAB>port<TAB>database
+# 约定：
+#   - 仅支持 tcp 形态（@unix(...) 等不支持，直接返回 1）
+#   - 用户与口令以第一个 ':' 分隔，口令里允许再出现 ':' 或 '@'
+#   - host 允许 IPv6 方括号写法（[::1]），输出时去掉括号
+#   - 端口必须是 1-65535 的十进制数；库名同 MySQL 标识符上限（字母开头，≤64）
+#   - 查询参数（?charset=...）不进结果
+# 失败返回 1，不打印错误（是否提示、怎么提示由调用方决定）。
+mysql_dsn_parse() {
+  local __dsn=${1:-} __auth="" __rest="" __endpoint="" __db=""
+  local __user="" __pass="" __host="" __port=""
+  case "$__dsn" in
+    *'@tcp('*')/'*) ;;
+    *) return 1 ;;
+  esac
+  __auth=${__dsn%%'@tcp('*}
+  __rest=${__dsn#*'@tcp('}
+  __endpoint=${__rest%%)/*}
+  __db=${__rest#*)/}
+  __db=${__db%%\?*}
+  case "$__auth" in
+    *:*) ;;
+    *) return 1 ;;
+  esac
+  __user=${__auth%%:*}
+  __pass=${__auth#*:}
+  case "$__endpoint" in
+    '['*']':*)
+      __host=${__endpoint%%']':*}
+      __host=${__host#'['}
+      __port=${__endpoint##*']':}
+      ;;
+    *:*)
+      __host=${__endpoint%:*}
+      __port=${__endpoint##*:}
+      ;;
+    *) return 1 ;;
+  esac
+  case "$__port" in
+    '' | *[!0-9]*) return 1 ;;
+  esac
+  [ "$__port" -ge 1 ] && [ "$__port" -le 65535 ] || return 1
+  [ -n "$__user" ] && [ -n "$__host" ] && [ -n "$__db" ] || return 1
+  case "$__db" in
+    [!A-Za-z]* | *[!A-Za-z0-9_]*) return 1 ;;
+  esac
+  [ "${#__db}" -le 64 ] || return 1
+  printf '%s\t%s\t%s\t%s\t%s\n' "$__user" "$__pass" "$__host" "$__port" "$__db"
+  return 0
+}
+
 # ---------- SQL 执行 ----------
 
 # _mysql_run MODE SQL QUIET —— 实际执行；MODE: rows|table|raw|table_raw
@@ -186,10 +267,8 @@ _mysql_run() {
     if [ "$__rc" -eq 124 ]; then
       __mapped=$SK_NET
     else
-      case "$__allerr" in
-        *"Can't connect"* | *"Lost connection"* | *"Connection refused"* | *"timed out"* | *"Unknown server host"* | *"Name or service not known"* | *"No route to host"* | *"Network is unreachable"*)
-          __mapped=$SK_NET
-          ;;
+      case "$(mysql_classify_error "$__allerr")" in
+        network | timeout) __mapped=$SK_NET ;;
         *) __mapped=$SK_ERR ;;
       esac
     fi
