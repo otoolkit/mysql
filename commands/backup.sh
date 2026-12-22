@@ -32,7 +32,7 @@ _backup_create() {
 
   mysql_instance_load "$__inst" || return $?
   mysql_probe_server || return $?
-  local __dump="" __help="" __target="" __root="" __sqlfile="" __errf="" __rc=0
+  local __dump="" __target="" __root="" __sqlfile="" __errf="" __rc=0
   __dump=$(mysql_dump_bin)
   os_has_cmd "$__dump" || { log_error "缺少备份工具: $__dump"; return "$SK_PRECOND"; }
 
@@ -63,10 +63,15 @@ _backup_create() {
   [ "$__no_triggers" = "1" ] || _backup_push "--triggers"
   [ "$__no_events" = "1" ] || _backup_push "--events"
 
-  __help=$("$__dump" --help 2>&1 || true)
-  case "$__help" in *set-gtid-purged*) _backup_push "--set-gtid-purged=OFF" ;; esac
-  case "$__help" in *no-tablespaces*) _backup_push "--no-tablespaces" ;; esac
-  case "$__help" in *column-statistics*) _backup_push "--column-statistics=0" ;; esac
+  if mysql_dump_opt_supported --set-gtid-purged "$__dump"; then
+    _backup_push "--set-gtid-purged=OFF"
+  fi
+  if mysql_dump_opt_supported --no-tablespaces "$__dump"; then
+    _backup_push "--no-tablespaces"
+  fi
+  if mysql_dump_opt_supported --column-statistics "$__dump"; then
+    _backup_push "--column-statistics=0"
+  fi
 
   if [ "$__all" = "1" ]; then
     _backup_push "--all-databases"
