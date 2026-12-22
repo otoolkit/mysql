@@ -551,3 +551,23 @@ assert_eq 3 "$rc" "non-empty physical target dir returns 3"
 rc=0
 FAKE_DATADIR="$WORK/no-such-datadir" MYTB_PHYSICAL_BIN="$WORK/bin/fake-xtrabackup" "$ENTRY" backup physical -o "$WORK/phys-baddd" >/dev/null 2>&1 || rc=$?
 assert_eq 3 "$rc" "inaccessible datadir returns 3"
+
+# CASE: MariaDB 客户端与 dump 自动探测（构造只含 mariadb/mariadb-dump 的 PATH）
+AUTO="$WORK/bin/mariadb-only"
+mkdir -p "$AUTO"
+for b in bash sh env sed awk grep tr cut head tail cat wc sort id uname date \
+  mktemp rm mkdir chmod cp mv readlink dirname basename find perl; do
+  p=$(command -v "$b" 2>/dev/null) || continue
+  [ -n "$p" ] && ln -sf "$p" "$AUTO/$b"
+done
+cp "$WORK/bin/fake-mysql" "$AUTO/mariadb"
+cp "$WORK/bin/fake-mysqldump" "$AUTO/mariadb-dump"
+chmod +x "$AUTO/mariadb" "$AUTO/mariadb-dump"
+: >"$FAKE_LOG"
+assert_exit_code 0 env -u MYTB_CLIENT -u MYTB_DUMP_BIN PATH="$AUTO" "$ENTRY" ping
+assert_contains "$(cat "$FAKE_LOG")" "SQL:SELECT 1" "ping auto-detects mariadb client"
+ABACK="$WORK/backup-mariadb"
+out=$(env -u MYTB_CLIENT -u MYTB_DUMP_BIN PATH="$AUTO" "$ENTRY" backup create -o "$ABACK" 2>/dev/null)
+assert_eq "$ABACK" "$out" "mariadb backup create prints target dir"
+assert_true test -f "$ABACK/demo.sql"
+assert_contains "$(cat "$FAKE_LOG")" "DFIRST:--defaults-extra-file=$CRED" "backup auto-detects mariadb-dump"
