@@ -7,7 +7,9 @@
 - CLI: mysqltoolbox
 - 版本: 0.2.0（领域命令扩展版）
 - 官网: https://otoolkit.github.io/toolboxes/
-- AI 使用指南: https://otoolkit.github.io/ai-guide/
+- 离线使用指南: https://otoolkit.github.io/usage/
+- 离线人工使用: 直接运行 `mysqltoolbox` 进入交互菜单；--help / doctor / cheat 离线可用，无需联网与 AI
+- AI 使用指南（可选）: https://otoolkit.github.io/ai-guide/
 - 站点总览: https://otoolkit.github.io/llms.txt
 - 公开 API: mysql_* / mytb_*；配置键前缀: MYTB_*
 - 基础层入口: lib/bootstrap.sh

@@ -6,7 +6,9 @@
 
 > 当前版本 **0.2.0（只读诊断/备份恢复/账号与参数保护）**：公共工程骨架、实例配置、只读诊断、逻辑备份与恢复、物理热备封装、在线健康巡检、账号权限查询与参数修改保护已实现。
 
-> 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · [AI 使用指南](https://otoolkit.github.io/ai-guide/) · [站点 llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
+> 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
+
+> 离线、无 AI 也能完整使用：直接运行 `mysqltoolbox` 进入交互菜单，`mysqltoolbox --help` / `doctor` / `cheat` 均随包提供。
 
 ## 快速开始
 
