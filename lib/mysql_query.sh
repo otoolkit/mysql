@@ -39,6 +39,28 @@ mysql_dump_bin() {
   printf 'mysqldump\n'
 }
 
+# mysql_dump_opt_supported OPT [BIN] —— 逻辑备份二进制是否支持某个选项
+# 未知选项会让 mysqldump/mariadb-dump 直接报错退出，不能盲加（例如 MariaDB 不认
+# MySQL 8 的 --set-gtid-purged / --column-statistics）。help 文本按二进制路径缓存，
+# 同一进程只跑一次 --help；第二个参数缺省时用 mysql_dump_bin 的解析结果。
+# 命中返回 0，未命中返回 1（不打印日志，调用方决定怎么用）。
+mysql_dump_opt_supported() {
+  local __opt=${1:-} __bin=${2:-}
+  [ -n "$__opt" ] || return 1
+  if [ -z "$__bin" ]; then
+    __bin=$(mysql_dump_bin)
+  fi
+  [ -n "$__bin" ] || return 1
+  if [ "${MYTB_DUMP_HELP_BIN:-}" != "$__bin" ]; then
+    MYTB_DUMP_HELP=$("$__bin" --help 2>&1 || true)
+    MYTB_DUMP_HELP_BIN=$__bin
+  fi
+  case "${MYTB_DUMP_HELP:-}" in
+    *"$__opt"*) return 0 ;;
+  esac
+  return 1
+}
+
 mysql_connect_timeout() {
   local __t=""
   __t=$(mysql_conf MYTB_CONNECT_TIMEOUT "5")

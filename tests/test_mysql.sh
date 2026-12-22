@@ -592,3 +592,29 @@ out=$(env -u MYTB_CLIENT -u MYTB_DUMP_BIN PATH="$AUTO" "$ENTRY" backup create -o
 assert_eq "$ABACK" "$out" "mariadb backup create prints target dir"
 assert_true test -f "$ABACK/demo.sql"
 assert_contains "$(cat "$FAKE_LOG")" "DFIRST:--defaults-extra-file=$CRED" "backup auto-detects mariadb-dump"
+
+# CASE: 备份选项探测 mysql_dump_opt_supported（MariaDB dump 不认识的 MySQL 8 选项要跳过）
+cat >"$WORK/bin/fake-mariadb-dump" <<'FAKE_MDUMP'
+#!/usr/bin/env bash
+set -u
+log="${FAKE_LOG:-/dev/null}"
+printf 'DFIRST:%s\n' "${1:-}" >>"$log"
+for a in "$@"; do printf 'DARG:%s\n' "$a" >>"$log"; done
+case " $* " in
+  *" --help "*)
+    printf '%s\n' '--no-tablespaces'
+    exit 0
+    ;;
+esac
+printf -- '-- MariaDB dump\n'
+FAKE_MDUMP
+chmod +x "$WORK/bin/fake-mariadb-dump"
+: >"$FAKE_LOG"
+BACK_MDB="$WORK/backup-mariadb-opts"
+MYTB_DUMP_BIN="$WORK/bin/fake-mariadb-dump" "$ENTRY" backup create -o "$BACK_MDB" >/dev/null 2>&1
+MDB_LOG=$(cat "$FAKE_LOG")
+assert_contains "$MDB_LOG" "DARG:--no-tablespaces" "支持的选项照常追加"
+assert_not_contains "$MDB_LOG" "DARG:--set-gtid-purged=OFF" "不支持的 set-gtid-purged 不能盲加"
+assert_not_contains "$MDB_LOG" "DARG:--column-statistics=0" "不支持的 column-statistics 不能盲加"
+assert_true test -f "$BACK_MDB/demo.sql"
+
