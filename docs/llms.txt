@@ -6,6 +6,7 @@
 
 - CLI: mysqltoolbox
 - 版本: 0.1.0（骨架）
+- 官网: https://otoolkit.github.io/#mysql
 - 公开 API: mysql_* / mytb_*；配置键前缀: MYTB_*
 - 基础层入口: lib/bootstrap.sh
 

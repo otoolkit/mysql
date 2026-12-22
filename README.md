@@ -1,8 +1,12 @@
 # MySQLToolbox
 
+[![OToolkit 官网](https://img.shields.io/badge/🌐-OToolkit%20官网-0d7a5f)](https://otoolkit.github.io/)
+
 离线可用、可交互、可扩展的 MySQL 运维工具箱，支持 MySQL / MariaDB / Percona。
 
 > 当前版本 **0.1.0（骨架）**：公共工程骨架、实例配置、基础巡检/探测、扩展与嵌入接口已就绪。
+
+> 统一官网：[https://otoolkit.github.io/#mysql](https://otoolkit.github.io/#mysql) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
 ## 快速开始
 
