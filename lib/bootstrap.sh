@@ -28,6 +28,7 @@ if ! load_shellkit "$MYTB_ROOT" "$MYTB_HOME"; then
 fi
 
 . "$MYTB_ROOT/lib/mysql.sh"
+. "$MYTB_ROOT/lib/mysql_query.sh"
 . "$MYTB_ROOT/lib/registry.sh"
 
 if ! declare -F _t >/dev/null 2>&1; then

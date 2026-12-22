@@ -57,6 +57,20 @@ ai_recipes() {
 连通性探测	mysqltoolbox ping -i prod-mysql	缺少客户端或实例返回 3
 实例校验	mysqltoolbox instance validate prod-mysql	检查必填字段与端口
 离线速查	mysqltoolbox cheat show locks	输出锁等待排查 SQL
+实例状态	mysqltoolbox status --json	只读；版本/角色/只读/连接计数
+复制状态	mysqltoolbox replication --json	REPLICA/SLAVE 自动回退，多通道
+慢 SQL	mysqltoolbox digest --limit 20 --json	依赖 performance_schema
+锁等待	mysqltoolbox locks --json	performance_schema 优先，回退 5.7/MariaDB 视图
+长事务	mysqltoolbox transactions --min-seconds 60 --json	SQL 文本默认脱敏
+逻辑备份	mysqltoolbox backup create -o DIR	生成 SQL + manifest.json + sha256
+备份校验	mysqltoolbox backup verify DIR	校验失败退出码 5
+恢复演练	mysqltoolbox restore DIR	默认不执行；--apply 才导入
+终止连接	mysqltoolbox kill ID	默认演练；--apply + 二次确认执行
+账号清单	mysqltoolbox users --json	不读取口令哈希
+权限查询	mysqltoolbox grants USER [HOST] --json	SHOW GRANTS
+修改参数	mysqltoolbox param set max_connections 500 --apply	默认演练；--persist 持久化
+物理热备	mysqltoolbox backup physical -o DIR	自动探测 xtrabackup/mariabackup，需本机 datadir
+在线巡检	mysqltoolbox health all --json	配置/运行时/实例/在线检查
 EOF
   return 0
 }

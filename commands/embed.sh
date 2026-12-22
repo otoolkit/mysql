@@ -63,7 +63,7 @@ embed_to() {
 
   # 1. 基础层源码
   fs_ensure_dir "$__target/lib" 755 || return "$SK_ERR"
-  for __f in bootstrap.sh find_shellkit.sh mysql.sh registry.sh; do
+  for __f in bootstrap.sh find_shellkit.sh mysql.sh mysql_query.sh registry.sh; do
     __src="$MYTB_HOME/lib/$__f"
     if [ ! -f "$__src" ]; then
       log_error "缺源文件: $__src"

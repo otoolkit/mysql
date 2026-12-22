@@ -8,6 +8,7 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
     lib/bootstrap.sh       基础层入口（给别人引用的就是这层）
     lib/find_shellkit.sh   ShellKit 查找与加载（进程内只载一次）
     lib/mysql.sh        MySQL 领域 API（mysql_*）
+    lib/mysql_query.sh  MySQL 连接/查询/脱敏/JSON 辅助层
     lib/registry.sh        命令元数据（mytb_cmd）
     lib/app.sh             装配层：配置 + 加载 commands/*.sh + ext/ 发现
     lib/interactive.sh     交互前端（菜单 + REPL）
@@ -53,4 +54,6 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 
 ## 当前范围
 
-骨架：公共层、实例配置、info/ping/health、速查/AI/扩展/嵌入。后续：MySQL 实例配置与连接、健康巡检、慢查询/锁等待/复制/磁盘专项诊断、逻辑备份与恢复、安全审计与现场采集。
+已实现：公共层、实例配置、info/ping/health（含在线巡检）、只读状态/变量/库表/结构/索引/线程/复制/GTID/binlog、慢 SQL 摘要与慢日志、锁/事务/死锁/InnoDB/buffer pool/大表/碎片、mysqldump 逻辑备份与校验、xtrabackup/mariabackup 物理热备封装、恢复演练/执行、用户/权限查询、参数修改保护、kill 保护、速查/AI/扩展/嵌入。
+
+未实现：完整安全审计规则集与现场采集、复制切换/故障转移等。新增 MySQL 查询统一走 `lib/mysql_query.sh`，不要绕过凭证文件或超时封装。

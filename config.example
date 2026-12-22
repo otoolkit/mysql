@@ -9,6 +9,15 @@
 
 # ---- 客户端 ----
 # MYTB_CLIENT=mysql
+# MYTB_DUMP_BIN=mysqldump
+# MYTB_PHYSICAL_BIN=xtrabackup
+# MYTB_CONNECT_TIMEOUT=5
+# MYTB_QUERY_TIMEOUT=30
+# MYTB_RESTORE_TIMEOUT=0
+
+# ---- 巡检阈值 ----
+# MYTB_REPL_LAG_WARN=60
+# MYTB_BACKUP_MAX_AGE_DAYS=7
 
 # ---- 操作留痕 ----
 # MYTB_LOG_KEEP_DAYS=30
