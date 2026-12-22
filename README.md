@@ -6,7 +6,7 @@
 
 > 当前版本 **0.2.0（只读诊断/备份恢复/账号与参数保护）**：公共工程骨架、实例配置、只读诊断、逻辑备份与恢复、物理热备封装、在线健康巡检、账号权限查询与参数修改保护已实现。
 
-> 统一官网：[https://otoolkit.github.io/#mysql](https://otoolkit.github.io/#mysql) · 所属组织：[OToolkit](https://github.com/otoolkit)
+> 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · [AI 使用指南](https://otoolkit.github.io/ai-guide/) · [站点 llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
 ## 快速开始
 
