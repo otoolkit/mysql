@@ -160,8 +160,7 @@ case "$sql" in
   "SHOW ENGINE INNODB STATUS")
     printf 'InnoDB\t\t'
     cat <<'STATUS'
-=====================================
-2026-12-22 10:00:00 0x123 INNODB MONITOR OUTPUT
+==============================2026-12-22 10:00:00 0x123 INNODB MONITOR OUTPUT
 History list length 42
 Buffer pool hit rate 999 / 1000, young-making rate 0 / 1000
 Pending normal aio reads: 0 [0, 0] , aio writes: 0 [0, 0]
@@ -574,3 +573,22 @@ assert_exit_code 1 mytb_helper mysql_dsn_parse 'u:p@tcp(host:0)/db'
 assert_exit_code 1 mytb_helper mysql_dsn_parse 'u:p@tcp(host:3306)/bad-name'
 assert_exit_code 1 mytb_helper mysql_dsn_parse 'u:p@unix(/tmp/mysql.sock)/db'
 
+# CASE: MariaDB 客户端与 dump 自动探测（构造只含 mariadb/mariadb-dump 的 PATH）
+AUTO="$WORK/bin/mariadb-only"
+mkdir -p "$AUTO"
+for b in bash sh env sed awk grep tr cut head tail cat wc sort id uname date \
+  mktemp rm mkdir chmod cp mv readlink dirname basename find perl; do
+  p=$(command -v "$b" 2>/dev/null) || continue
+  [ -n "$p" ] && ln -sf "$p" "$AUTO/$b"
+done
+cp "$WORK/bin/fake-mysql" "$AUTO/mariadb"
+cp "$WORK/bin/fake-mysqldump" "$AUTO/mariadb-dump"
+chmod +x "$AUTO/mariadb" "$AUTO/mariadb-dump"
+: >"$FAKE_LOG"
+assert_exit_code 0 env -u MYTB_CLIENT -u MYTB_DUMP_BIN PATH="$AUTO" "$ENTRY" ping
+assert_contains "$(cat "$FAKE_LOG")" "SQL:SELECT 1" "ping auto-detects mariadb client"
+ABACK="$WORK/backup-mariadb"
+out=$(env -u MYTB_CLIENT -u MYTB_DUMP_BIN PATH="$AUTO" "$ENTRY" backup create -o "$ABACK" 2>/dev/null)
+assert_eq "$ABACK" "$out" "mariadb backup create prints target dir"
+assert_true test -f "$ABACK/demo.sql"
+assert_contains "$(cat "$FAKE_LOG")" "DFIRST:--defaults-extra-file=$CRED" "backup auto-detects mariadb-dump"

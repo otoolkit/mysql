@@ -10,10 +10,33 @@
 
 # ---------- 配置项 ----------
 
+# mysql_dump_bin —— 解析逻辑备份工具：显式配置(MYTB_DUMP_BIN) > 与客户端配套的 dump 工具
+# 客户端为 mariadb 时优先 mariadb-dump；其余情况 mysqldump 优先、mariadb-dump 兜底。
 mysql_dump_bin() {
-  local __b=""
-  __b=$(mysql_conf MYTB_DUMP_BIN "mysqldump")
-  printf '%s\n' "$__b"
+  local __b="" __client=""
+  __b=$(mysql_conf MYTB_DUMP_BIN "")
+  if [ -n "$__b" ]; then
+    printf '%s\n' "$__b"
+    return 0
+  fi
+  __client=$(mysql_client_bin)
+  case "$(basename "$__client")" in
+    *mariadb*)
+      if os_has_cmd mariadb-dump; then
+        printf 'mariadb-dump\n'
+        return 0
+      fi
+      ;;
+  esac
+  if os_has_cmd mysqldump; then
+    printf 'mysqldump\n'
+    return 0
+  fi
+  if os_has_cmd mariadb-dump; then
+    printf 'mariadb-dump\n'
+    return 0
+  fi
+  printf 'mysqldump\n'
 }
 
 mysql_connect_timeout() {

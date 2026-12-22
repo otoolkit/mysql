@@ -594,7 +594,25 @@ mysql_check_end() {
 mysql_check_summary_json() { printf '{"toolbox":"mysqltoolbox","title":"%s","ok":%s,"warn":%s,"fail":%s,"skip":%s}\n' "$(mysql_json_escape "${MYTB_CHK_TITLE:-}")" "${MYTB_CHK_OK:-0}" "${MYTB_CHK_WARN:-0}" "${MYTB_CHK_FAIL:-0}" "${MYTB_CHK_SKIP:-0}"; }
 # ---------- 领域专属 API ----------
 
-mysql_client_bin() { local __b=""; __b=$(mysql_conf MYTB_CLIENT "mysql"); printf '%s\n' "$__b"; }
+# mysql_client_bin —— 解析 MySQL 客户端：显式配置(MYTB_CLIENT) > PATH 中的 mysql > mariadb
+# MariaDB 发行版可能只提供 mariadb/mariadb-dump；未显式配置时自动探测，显式配置始终优先。
+mysql_client_bin() {
+  local __b=""
+  __b=$(mysql_conf MYTB_CLIENT "")
+  if [ -n "$__b" ]; then
+    printf '%s\n' "$__b"
+    return 0
+  fi
+  if os_has_cmd mysql; then
+    printf 'mysql\n'
+    return 0
+  fi
+  if os_has_cmd mariadb; then
+    printf 'mariadb\n'
+    return 0
+  fi
+  printf 'mysql\n'
+}
 mysql_client_available() { local __b=""; __b=$(mysql_client_bin); os_has_cmd "$__b"; }
 mysql_client_info() { local __b="" __l=""; __b=$(mysql_client_bin); if ! os_has_cmd "$__b"; then printf 'client: %s (missing)\n' "$__b"; return 1; fi; __l=$(mysql_tool_version "$__b"); printf 'client: %s\n' "$__l"; }
 mysql_ping_instance() {

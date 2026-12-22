@@ -24,7 +24,7 @@ cmd_doctor() {
 
   # 核心工具
   # tar/awk 等是硬依赖；journalctl/nc 等只在特定命令用到，缺了算可选
-  local __t="" __hard="tar awk sed grep" __opt="mysql mysqldump mysqladmin mariadb shellcheck"
+  local __t="" __hard="tar awk sed grep" __opt="mysql mysqldump mysqladmin mariadb mariadb-dump shellcheck"
   for __t in $__hard; do
     if os_has_cmd "$__t"; then
       printf '[ OK ] %s: %s\n' "$__t" "$(command -v "$__t")"
