@@ -1,0 +1,14 @@
+# mysqltoolbox 配置样例。
+# 复制成 config 后修改；取值优先级：显式参数 > 环境变量 > 本文件 > 内置默认值。
+
+# ---- 目录 ----
+# MYTB_INSTANCE_DIR=$HOME/.mysqltoolbox/instances
+# MYTB_BACKUP_DIR=$HOME/.local/share/mysqltoolbox/backups
+# MYTB_COLLECT_DIR=$HOME/.local/share/mysqltoolbox/collect
+# MYTB_LOG_DIR=$HOME/.local/share/mysqltoolbox/logs
+
+# ---- 客户端 ----
+# MYTB_CLIENT=mysql
+
+# ---- 操作留痕 ----
+# MYTB_LOG_KEEP_DAYS=30

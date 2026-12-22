@@ -1,0 +1,32 @@
+# MySQLToolbox (mysqltoolbox) — AI 参考
+
+离线可用、可交互、可扩展的 MySQL 运维工具箱，支持 MySQL / MariaDB / Percona。
+
+## 入口
+
+- CLI: mysqltoolbox
+- 版本: 0.1.0（骨架）
+- 公开 API: mysql_* / mytb_*；配置键前缀: MYTB_*
+- 基础层入口: lib/bootstrap.sh
+
+## 命令
+
+version / doctor / llms / ai [guide|commands|recipes] / cheat [list|show TOPIC]
+instance list|path|show|add|use|current|remove|validate
+info [-i NAME] / ping [-i NAME] / health [scope] [--json]
+extend / embed / api
+
+## 用法约定
+
+- stdout 只输出数据，日志与进度在 stderr。
+- health --json 输出单行合法 JSON；退出码 1 表示有 FAIL 项。
+- 凭证不得进入命令行参数、日志、报告；实例配置只存凭证文件引用。
+- 实例配置位于 ~/.mysqltoolbox/instances/<name>.conf（KEY=VALUE，不 source）。
+
+## 退出码
+
+0 成功；1 一般错误/巡检 FAIL；2 用法错；3 前置不满足；4 网络失败；5 校验失败。
+
+## 当前骨架范围
+
+MySQL 实例配置与连接、健康巡检、慢查询/锁等待/复制/磁盘专项诊断、逻辑备份与恢复、安全审计与现场采集。

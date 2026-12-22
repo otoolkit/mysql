@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+#
+# mysqltoolbox 入口。
+set -euo pipefail
+
+__self=${BASH_SOURCE[0]}
+while [ -L "$__self" ]; do
+  __linkdir=$(cd -P "$(dirname "$__self")" &>/dev/null && pwd)
+  __self=$(readlink "$__self")
+  case "$__self" in
+    /*) ;;
+    *) __self="$__linkdir/$__self" ;;
+  esac
+done
+APP_ROOT="$(cd -P "$(dirname "$__self")/.." &>/dev/null && pwd)"
+export APP_ROOT
+
+. "$APP_ROOT/lib/bootstrap.sh"
+. "$APP_ROOT/lib/app.sh"
+
+SK_PROG=mysqltoolbox
+export SK_PROG
+
+SK_VERSION=$(tr -d '[:space:]' <"$APP_ROOT/VERSION" 2>/dev/null || printf 'dev')
+export SK_VERSION
+
+app_conf_load 2>/dev/null || true
+mysql_log_init || true
+__mytb_t0=${SECONDS}
+
+case "${1:-}" in
+  --completion)
+    shift
+    cli_completion_script "${1:-bash}" || exit "$?"
+    exit 0
+    ;;
+esac
+
+case "${1:-}" in
+  '' | --interactive | -i)
+    . "$APP_ROOT/lib/interactive.sh"
+    __mytb_rc=0
+    mytb_interactive || __mytb_rc=$?
+    mysql_op_log "session:interactive" "$__mytb_rc" "$((SECONDS - __mytb_t0))"
+    exit "$__mytb_rc"
+    ;;
+esac
+
+__mytb_rc=0
+cli_run "$@" || __mytb_rc=$?
+mysql_op_log "${1:-}" "$__mytb_rc" "$((SECONDS - __mytb_t0))"
+exit "$__mytb_rc"
