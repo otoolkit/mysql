@@ -19,6 +19,7 @@
 version / doctor / llms / ai [guide|commands|recipes] / cheat [list|show TOPIC]
 instance list|path|show|add|use|current|remove|validate
 info [-i NAME] / ping [-i NAME] / health [all|config|instance|runtime|online] [-i NAME] [--json]
+related [--json]
 
 只读诊断（均接受 -i INSTANCE，多数支持 --json）：
 status / variables [PATTERN] / databases / tables DB / schema DB [TABLE] [--create]
