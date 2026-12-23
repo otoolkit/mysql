@@ -90,7 +90,7 @@ cmd_doctor() {
     printf '[ OK ] 配置文件: %s\n' "$APP_CONF"
   else
     printf '[SKIP] 配置文件不存在（用默认值）: %s\n' "$APP_CONF"
-    printf '       可从 %s 复制\n' "$APP_ROOT/config.example"
+    printf '       可从 %s 复制\n' "${MYTB_ROOT:-$APP_ROOT}/config.example"
     __warn=$((__warn + 1))
   fi
 

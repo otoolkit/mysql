@@ -134,7 +134,7 @@ _backup_create() {
   [ "$__no_events" = "1" ] || __opts="$__opts,events"
   local __manifest=""
   __manifest=$(printf '{\n  "toolbox": "mysqltoolbox",\n  "toolbox_version": "%s",\n  "format": 1,\n  "created_at": "%s",\n  "instance": "%s",\n  "engine": "%s",\n  "flavor": "%s",\n  "server_version": "%s",\n  "host": "%s",\n  "port": "%s",\n  "databases": "%s",\n  "file": "%s",\n  "bytes": %s,\n  "sha256": "%s",\n  "options": "%s"\n}\n' \
-    "$(tr -d '[:space:]' <"$APP_ROOT/VERSION" 2>/dev/null || printf 'dev')" \
+    "$(tr -d '[:space:]' <"${MYTB_ROOT:-$APP_ROOT}/VERSION" 2>/dev/null || printf 'dev')" \
     "$__created" "$(mysql_json_escape "$MYTB_I_NAME")" "$(mysql_json_escape "$MYTB_I_ENGINE")" \
     "$(mysql_json_escape "$MYTB_SRV_FLAVOR")" "$(mysql_json_escape "$__ver")" \
     "$(mysql_json_escape "$MYTB_I_HOST")" "$(mysql_json_escape "$MYTB_I_PORT")" \

@@ -3,7 +3,7 @@
 # llms 子命令：打印 AI 参考文档（docs/llms.txt）。
 
 cmd_llms() {
-  local __f="$APP_ROOT/docs/llms.txt"
+  local __f="${MYTB_ROOT:-$APP_ROOT}/docs/llms.txt"
   cli_opt_init
   cli_opts "$@" || return $?
   if [ ! -f "$__f" ]; then
