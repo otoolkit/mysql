@@ -28,6 +28,7 @@ digest [--limit N] / slowlog [table|file PATH] [--limit N]
 locks / transactions [--min-seconds N] / deadlocks / innodb / bufferpool
 bigtables [DB] / fragmentation [DB]
 users / grants [USER [HOST]]
+audit [-i INSTANCE] [--json] / collect [-i INSTANCE] [-o DIR] [--json]
 
 备份恢复与变更保护：
 backup [create|physical|list|verify DIR] [-o DIR] [--datadir DIR]
@@ -51,6 +52,8 @@ extend / embed / api
 - restore 默认只演练；--apply 才导入，且先校验备份完整性；生产实例（MYTB_ENV=production|prod|online）需 --confirm-production 目标实例名。
 - kill、param set 默认只演练；--apply 才执行并需二次确认。param set 的 --persist 在 MySQL 使用 SET PERSIST，MariaDB 使用 SET PERSISTENT。
 - users 只查询 User/Host/plugin/account_locked，不读取口令哈希；grants 需要可读取权限元数据。
+- audit 只读检查匿名账号、可远程登录的 root、Host=% 通配账号、mysql_native_password 账号，以及 local_infile、secure_file_priv、have_ssl/tls_version、require_secure_transport、skip_name_resolve、bind_address、默认认证插件、general_log 等配置基线；--json 输出单行汇总，退出码 1 表示有 FAIL，权限不足输出 SKIP。
+- collect 采集各诊断命令的脱敏输出（不含凭证文件路径与口令）到目标目录，生成 manifest.json 与 <目录>.tar.gz；目标目录必须为空，归档权限 600。
 - backup physical 自动探测 xtrabackup 或 mariabackup，需能访问本机 datadir 且目标目录为空；缺少工具或 datadir 不可访问时返回 3 并明确 SKIP；可用 MYTB_PHYSICAL_BIN 指定工具路径。
 - 慢日志文件分析依赖本机可读该文件；binlog/复制/INNODB 状态需要相应权限（REPLICATION CLIENT、PROCESS 等）。
 
@@ -60,4 +63,4 @@ extend / embed / api
 
 ## 当前范围
 
-MySQL 实例配置与连接、在线健康巡检、只读状态/变量/库表/结构/索引/线程/复制/GTID/binlog、慢 SQL 与慢日志、锁/事务/死锁/InnoDB/buffer pool/大表/碎片、mysqldump 逻辑备份与校验、xtrabackup/mariabackup 物理热备封装、恢复演练/执行、用户/权限查询、参数修改保护、kill 保护。未实现：完整安全审计规则集与现场采集、复制切换/故障转移。
+MySQL 实例配置与连接、在线健康巡检、只读状态/变量/库表/结构/索引/线程/复制/GTID/binlog、慢 SQL 与慢日志、锁/事务/死锁/InnoDB/buffer pool/大表/碎片、mysqldump 逻辑备份与校验、xtrabackup/mariabackup 物理热备封装、恢复演练/执行、用户/权限查询、安全审计（账号与关键配置基线）、现场采集脱敏诊断包、参数修改保护、kill 保护。未实现：复制切换/故障转移、更多版本差异的安全审计规则。

@@ -54,6 +54,6 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 
 ## 当前范围
 
-已实现：公共层、实例配置、info/ping/health（含在线巡检）、只读状态/变量/库表/结构/索引/线程/复制/GTID/binlog、慢 SQL 摘要与慢日志、锁/事务/死锁/InnoDB/buffer pool/大表/碎片、mysqldump 逻辑备份与校验、xtrabackup/mariabackup 物理热备封装、恢复演练/执行、用户/权限查询、参数修改保护、kill 保护、速查/AI/扩展/嵌入。
+已实现：公共层、实例配置、info/ping/health（含在线巡检）、只读状态/变量/库表/结构/索引/线程/复制/GTID/binlog、慢 SQL 摘要与慢日志、锁/事务/死锁/InnoDB/buffer pool/大表/碎片、mysqldump 逻辑备份与校验、xtrabackup/mariabackup 物理热备封装、恢复演练/执行、用户/权限查询、安全审计（账号与关键配置基线）、现场采集脱敏诊断包、参数修改保护、kill 保护、速查/AI/扩展/嵌入。
 
-未实现：完整安全审计规则集与现场采集、复制切换/故障转移等。新增 MySQL 查询统一走 `lib/mysql_query.sh`，不要绕过凭证文件或超时封装。
+未实现：复制切换/故障转移、更多版本差异的安全审计规则等。新增 MySQL 查询统一走 `lib/mysql_query.sh`，不要绕过凭证文件或超时封装。

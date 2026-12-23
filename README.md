@@ -44,6 +44,8 @@
 | `info [-i NAME]` | 工具箱与实例概况（只读） |
 | `ping [-i NAME]` | 实例连通性/可用性探测 |
 | `health [scope] [-i NAME] [--json]` | 配置/运行时/实例/在线健康巡检（退出码 1 表示有 FAIL） |
+| `audit [-i NAME] [--json]` | 安全审计（匿名账号、远程 root、通配账号、弱认证插件与关键配置基线；退出码 1 表示有 FAIL） |
+| `collect [-i NAME] [-o DIR] [--json]` | 现场采集脱敏诊断包（目录 + manifest.json + tar.gz + sha256） |
 | `status [-i NAME] [--json]` | 实例基础状态（版本、角色、只读、连接/查询计数） |
 | `variables [PATTERN]` | 查看全局变量（LIKE 过滤、--limit/--json） |
 | `databases` / `tables [DB]` | 数据库清单 / 表清单（近似行数与大小） |
@@ -74,6 +76,7 @@
 - `restore --apply` 前必须校验备份清单与 sha256；目标实例 `MYTB_ENV=production/prod/online` 时还需 `--confirm-production <实例名>`。
 - `kill`、`param set` 默认只演练，`--apply` 才执行并需二次确认。
 - 物理热备仅在能访问本机 `datadir` 时执行；缺少 `xtrabackup`/`mariabackup` 时明确返回 SKIP（退出码 3），可用 `MYTB_PHYSICAL_BIN` 指定工具路径。
+- `audit` 仅做只读检查，权限不足时输出 `SKIP`；`collect` 采集各命令的脱敏输出，不包含凭证文件路径或口令，目标目录必须为空。
 
 ## 实例配置
 

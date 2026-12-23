@@ -208,6 +208,20 @@ STATUS
   "SHOW GRANTS")
     emit_rows 'GRANT ALL PRIVILEGES ON *.* TO `root`@`localhost` WITH GRANT OPTION'
     ;;
+  "SELECT IF(User='',1,0) AS ANON, Host, IFNULL(User,'') AS USER_NAME, IFNULL(plugin,'') AS PLUGIN FROM mysql.user ORDER BY User, Host")
+    if [ "${FAKE_AUDIT_NOUSER:-0}" = "1" ]; then
+      printf 'ERROR 1142: SELECT command denied\n' >&2
+      exit 1
+    fi
+    if [ "${FAKE_AUDIT_CLEAN:-0}" = "1" ]; then
+      emit_rows '0\tlocalhost\troot\tcaching_sha2_password'
+    else
+      emit_rows '1\t%\t\t' '0\t%\tapp\tmysql_native_password' '0\tlocalhost\troot\tcaching_sha2_password'
+    fi
+    ;;
+  "SHOW GLOBAL VARIABLES WHERE Variable_name IN ("*)
+    emit_rows 'local_infile\tOFF' 'secure_file_priv\t/var/lib/mysql-files/' 'have_ssl\tYES' 'tls_version\tTLSv1.2,TLSv1.3' 'require_secure_transport\tON' 'skip_name_resolve\tON' 'bind_address\t127.0.0.1' 'default_authentication_plugin\tcaching_sha2_password' 'general_log\tOFF'
+    ;;
   "SHOW GLOBAL VARIABLES WHERE Variable_name"*)
     emit_rows 'max_connections\t151'
     ;;
@@ -617,4 +631,49 @@ assert_contains "$MDB_LOG" "DARG:--no-tablespaces" "支持的选项照常追加"
 assert_not_contains "$MDB_LOG" "DARG:--set-gtid-purged=OFF" "不支持的 set-gtid-purged 不能盲加"
 assert_not_contains "$MDB_LOG" "DARG:--column-statistics=0" "不支持的 column-statistics 不能盲加"
 assert_true test -f "$BACK_MDB/demo.sql"
+
+# CASE: audit 安全审计
+rc=0
+"$ENTRY" audit --json >"$WORK/audit.json" 2>/dev/null || rc=$?
+assert_eq 1 "$rc" "audit returns 1 when anonymous account exists"
+out=$(cat "$WORK/audit.json")
+assert_contains "$out" '"fail":1'
+assert_contains "$out" '"warn":2'
+assert_contains "$out" "MySQL 安全审计"
+
+rc=0
+FAKE_AUDIT_CLEAN=1 "$ENTRY" audit --json >"$WORK/audit-clean.json" 2>/dev/null || rc=$?
+assert_eq 0 "$rc" "clean audit returns 0"
+out=$(cat "$WORK/audit-clean.json")
+assert_contains "$out" '"fail":0'
+assert_contains "$out" '"warn":0'
+
+# CASE: collect 现场采集包
+COL1="$WORK/collect1"
+rc=0
+out=$("$ENTRY" collect -o "$COL1" --json 2>/dev/null) || rc=$?
+assert_eq 0 "$rc" "collect succeeds"
+assert_contains "$out" "\"archive\":\"$COL1.tar.gz\""
+assert_true test -f "$COL1/manifest.json"
+assert_true test -f "$COL1/status.json"
+assert_true test -f "$COL1/health.json"
+assert_true test -f "$COL1/collect.log"
+assert_true test -f "$COL1.tar.gz"
+assert_file_mode "$COL1.tar.gz" "600"
+sha=$(shasum -a 256 "$COL1.tar.gz" | awk '{print $1}')
+assert_contains "$out" "\"sha256\":\"$sha\""
+manifest=$(cat "$COL1/manifest.json")
+assert_contains "$manifest" '"instance": "demo"'
+assert_contains "$manifest" '"status": "complete"'
+assert_not_contains "$manifest" "$CRED"
+assert_not_contains "$manifest" "fake-secret"
+tar_list=$(tar -tzf "$COL1.tar.gz" 2>/dev/null)
+assert_contains "$tar_list" "collect1/status.json"
+assert_contains "$tar_list" "collect1/manifest.json"
+assert_exit_code 3 "$ENTRY" collect -i no-such-instance
+mkdir -p "$WORK/collect-nonempty"
+printf 'x\n' >"$WORK/collect-nonempty/junk"
+rc=0
+"$ENTRY" collect -o "$WORK/collect-nonempty" >/dev/null 2>&1 || rc=$?
+assert_eq 3 "$rc" "collect refuses non-empty target directory"
 

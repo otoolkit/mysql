@@ -71,6 +71,8 @@ ai_recipes() {
 修改参数	mysqltoolbox param set max_connections 500 --apply	默认演练；--persist 持久化
 物理热备	mysqltoolbox backup physical -o DIR	自动探测 xtrabackup/mariabackup，需本机 datadir
 在线巡检	mysqltoolbox health all --json	配置/运行时/实例/在线检查
+安全审计	mysqltoolbox audit --json	退出码 1=有 FAIL 项；账号与配置基线
+现场采集	mysqltoolbox collect -o DIR	生成脱敏诊断包 + manifest + tar.gz
 EOF
   return 0
 }
