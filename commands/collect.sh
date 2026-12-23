@@ -78,7 +78,7 @@ cmd_collect() {
 
   __files=$(find "$__target" -maxdepth 1 -type f -name '*.json' | mysql_count_lines)
   __created=$(date '+%Y-%m-%dT%H:%M:%S%z')
-  __ver=$(tr -d '[:space:]' <"$APP_ROOT/VERSION" 2>/dev/null || printf 'dev')
+  __ver=$(tr -d '[:space:]' <"${MYTB_ROOT:-$APP_ROOT}/VERSION" 2>/dev/null || printf 'dev')
   __base=$(basename "$__target")
   __parent=$(dirname "$__target")
   __manifest=$(printf '{\n  "toolbox": "mysqltoolbox",\n  "toolbox_version": "%s",\n  "format": 1,\n  "created_at": "%s",\n  "instance": "%s",\n  "engine": "%s",\n  "env": "%s",\n  "flavor": "%s",\n  "server_version": "%s",\n  "host": "%s",\n  "port": "%s",\n  "database": "%s",\n  "expected_role": "%s",\n  "files": %s,\n  "archive": "%s",\n  "status": "complete"\n}\n' \

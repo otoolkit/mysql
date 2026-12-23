@@ -182,8 +182,8 @@ cmd_health() {
       else
         mysql_check_fail "shellkit 未加载"
       fi
-      if [ -f "$APP_ROOT/VERSION" ]; then
-        mysql_check_ok "工程版本文件存在: $(tr -d '[:space:]' <"$APP_ROOT/VERSION" 2>/dev/null || printf '?')"
+      if [ -f "${MYTB_ROOT:-$APP_ROOT}/VERSION" ]; then
+        mysql_check_ok "工程版本文件存在: $(tr -d '[:space:]' <"${MYTB_ROOT:-$APP_ROOT}/VERSION" 2>/dev/null || printf '?')"
       else
         mysql_check_fail "缺少 VERSION 文件"
       fi
