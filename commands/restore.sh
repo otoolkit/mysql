@@ -66,7 +66,7 @@ cmd_restore() {
   fi
 
   if [ "$__prod" = "1" ] && [ "$__confirm_prod" != "$MYTB_I_NAME" ]; then
-    log_error "目标为生产实例 $MYTB_I_NAME，需显式 --confirm-production $MYTB_I_NAME 才能执行恢复"
+    log_error "目标为生产实例 ${MYTB_I_NAME}，需显式 --confirm-production $MYTB_I_NAME 才能执行恢复"
     return "$SK_PRECOND"
   fi
   mysql_confirm_danger "restore $MYTB_I_NAME" || return 1
@@ -90,7 +90,7 @@ cmd_restore() {
     if [ -s "$__errf" ]; then
       while IFS= read -r __line; do [ -n "$__line" ] && log_error "mysql: $__line"; done <"$__errf"
     fi
-    log_error "恢复失败（目标实例 $MYTB_I_NAME，rc=$__rc）"
+    log_error "恢复失败（目标实例 ${MYTB_I_NAME}，rc=${__rc}）"
     [ "$__errf" != "/dev/null" ] && rm -f "$__errf"
     if [ "$__rc" -eq 124 ]; then return "$SK_NET"; fi
     return "$SK_ERR"

@@ -73,7 +73,7 @@ cmd_param() {
       __stmt="SET PERSISTENT $__name = $__lit"
     else
       if ! mysql_version_ge 8 0 0; then
-        log_error "SET PERSIST 需要 MySQL 8.0+（当前 $MYTB_SRV_VERSION）"
+        log_error "SET PERSIST 需要 MySQL 8.0+（当前 ${MYTB_SRV_VERSION}）"
         return "$SK_PRECOND"
       fi
       __scope="PERSIST"

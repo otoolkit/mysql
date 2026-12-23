@@ -41,7 +41,7 @@ _backup_create() {
     fs_ensure_dir "$__out_dir" 700 || return "$SK_ERR"
     __target="$__out_dir"
     if [ -e "$__target/manifest.json" ]; then
-      log_error "目标目录已存在备份清单: $__target（请换目录）"
+      log_error "目标目录已存在备份清单: ${__target}（请换目录）"
       return "$SK_PRECOND"
     fi
   else
@@ -112,7 +112,7 @@ _backup_create() {
     if [ -s "$__errf" ]; then
       while IFS= read -r __line; do [ -n "$__line" ] && log_error "mysqldump: $__line"; done <"$__errf"
     fi
-    log_error "备份失败（实例 $MYTB_I_NAME，rc=$__rc）"
+    log_error "备份失败（实例 ${MYTB_I_NAME}，rc=${__rc}）"
     rm -f "$__errf" "$__sqlfile"
     case "$(mysql_classify_error "$__errtxt")" in
       network | timeout) return "$SK_NET" ;;
@@ -294,7 +294,7 @@ _backup_physical() {
     while IFS= read -r __line; do [ -n "$__line" ] && log_error "$__tool: $__line"; done <<EOF
 $__tail
 EOF
-    log_error "物理备份失败（实例 $MYTB_I_NAME，rc=$__rc，日志: $__log）"
+    log_error "物理备份失败（实例 ${MYTB_I_NAME}，rc=${__rc}，日志: ${__log}）"
     case "$__logtxt" in *"Can't connect"* | *"Connection refused"* | *"timed out"* | *"Lost connection"*) return "$SK_NET" ;; esac
     return "$SK_ERR"
   fi
@@ -309,7 +309,7 @@ EOF
     "$(mysql_json_escape "$MYTB_I_HOST")" "$(mysql_json_escape "$MYTB_I_PORT")" \
     "$(mysql_json_escape "$__dd")" "$(mysql_json_escape "$__target")")
   fs_atomic_write "$__target/physical.json" "$__manifest" 600 || return "$SK_ERR"
-  log_ok "物理备份完成: $__target（工具 $__tool）"
+  log_ok "物理备份完成: ${__target}（工具 ${__tool}）"
   if [ "$__json" = "1" ]; then
     printf '{"available":true,"type":"physical","applied":true,"instance":"%s","tool":"%s","tool_version":"%s","target":"%s","datadir":"%s","manifest":"%s/physical.json"}\n' \
       "$(mysql_json_escape "$MYTB_I_NAME")" "$(mysql_json_escape "$__tool")" "$(mysql_json_escape "$__ver")" \

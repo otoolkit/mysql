@@ -630,5 +630,5 @@ mysql_ping_instance() {
   __a[${#__a[@]}]="--connect-timeout=5"; __a[${#__a[@]}]="--batch"; __a[${#__a[@]}]="--skip-column-names"; __a[${#__a[@]}]="-e"; __a[${#__a[@]}]="SELECT 1"
   "$__b" ${__a[@]+"${__a[@]}"} </dev/null >/dev/null 2>&1 || __rc=$?
   if [ "$__rc" -eq 0 ]; then log_ok "MySQL 连接正常: $__n"; return 0; fi
-  log_error "MySQL 连接失败: $__n（rc=$__rc）"; return "$SK_NET"
+  log_error "MySQL 连接失败: ${__n}（rc=${__rc}）"; return "$SK_NET"
 }

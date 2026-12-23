@@ -13,13 +13,13 @@ _health_online() {
     return 0
   }
   if ! mysql_client_available; then
-    mysql_check_skip "未安装可用客户端，跳过在线检查（实例 $__inst）"
+    mysql_check_skip "未安装可用客户端，跳过在线检查（实例 ${__inst}）"
     return 0
   fi
   local __rc=0 __out=""
   __out=$(mysql_query_try rows "SELECT 1" 2>/dev/null) || __rc=$?
   if [ "$__rc" -ne 0 ]; then
-    mysql_check_fail "无法连接实例: $__inst（$MYTB_I_HOST:$MYTB_I_PORT，rc=$__rc）"
+    mysql_check_fail "无法连接实例: ${__inst}（$MYTB_I_HOST:${MYTB_I_PORT}，rc=${__rc}）"
     return 0
   fi
   mysql_check_ok "实例连接正常: $__inst ($MYTB_I_HOST:$MYTB_I_PORT)"
@@ -33,15 +33,15 @@ _health_online() {
   __ro=$(mysql_query_try rows "SELECT @@read_only" 2>/dev/null) || __ro=""
   case "$__ro" in 1) __role="replica" ;; 0) __role="primary" ;; *) __role="" ;; esac
   if [ -n "$__role" ]; then
-    mysql_check_ok "实例角色: $__role（read_only=$__ro）"
+    mysql_check_ok "实例角色: ${__role}（read_only=${__ro}）"
     __expect=$(printf '%s' "${MYTB_I_ROLE:-}" | tr '[:upper:]' '[:lower:]')
     case "$__expect" in
       '') ;;
       primary | master | read-write | rw)
-        if [ "$__role" = "primary" ]; then mysql_check_ok "角色与期望配置一致: $__expect"; else mysql_check_fail "角色与期望不一致: 期望 $__expect，实际 $__role"; fi
+        if [ "$__role" = "primary" ]; then mysql_check_ok "角色与期望配置一致: $__expect"; else mysql_check_fail "角色与期望不一致: 期望 ${__expect}，实际 $__role"; fi
         ;;
       replica | slave | standby | read-only | ro)
-        if [ "$__role" = "replica" ]; then mysql_check_ok "角色与期望配置一致: $__expect"; else mysql_check_fail "角色与期望不一致: 期望 $__expect，实际 $__role"; fi
+        if [ "$__role" = "replica" ]; then mysql_check_ok "角色与期望配置一致: $__expect"; else mysql_check_fail "角色与期望不一致: 期望 ${__expect}，实际 $__role"; fi
         ;;
       *)
         mysql_check_warn "配置的期望角色无法识别: $__expect"
@@ -145,7 +145,7 @@ EOF
     done
   fi
   if [ "$__latest" -eq 0 ]; then
-    mysql_check_skip "未找到该实例的备份记录（$__root）"
+    mysql_check_skip "未找到该实例的备份记录（${__root}）"
   else
     __max_days=$(mysql_conf MYTB_BACKUP_MAX_AGE_DAYS "7")
     mysql_is_number "$__max_days" || __max_days=7

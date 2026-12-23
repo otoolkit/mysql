@@ -283,7 +283,7 @@ _mysql_run() {
           [ -n "$__line" ] && log_error "mysql: $__line"
         done <"$__errf"
       fi
-      log_error "MySQL 查询失败（实例 ${MYTB_I_NAME:-?}，rc=$__rc）"
+      log_error "MySQL 查询失败（实例 ${MYTB_I_NAME:-?}，rc=${__rc}）"
     fi
     __allerr=$(cat "$__errf" 2>/dev/null || printf '')
     if [ "$__rc" -eq 124 ]; then
