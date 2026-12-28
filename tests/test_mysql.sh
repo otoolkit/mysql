@@ -187,13 +187,17 @@ STATUS
     emit_table 'Variable_name\tValue' 'Innodb_buffer_pool_pages_total\t8192' 'Innodb_buffer_pool_read_requests\t100000'
     ;;
   *"information_schema.PROCESSLIST ORDER BY TIME"*)
-    emit_rows "9\tapp\t10.0.0.2:5555\tbusiness\tQuery\t12\tSending data\tSELECT * FROM users WHERE password='supersecret'"
+    emit_rows "9\tapp\t10.0.0.2:5555\tbusiness\tQuery\t12\tSending data\tSELECT * FROM users WHERE password='supersecret'" "10\tapp\t10.0.0.3:5555\t\tQuery\t5\t\tSELECT 1"
     ;;
   "SELECT ID, IFNULL(USER"*)
     if [ "${FAKE_NO_PROC_ID:-}" != "" ] && [ "$sql" = "SELECT ID, IFNULL(USER,'') AS USER, IFNULL(HOST,'') AS HOST, IFNULL(DB,'') AS DB, IFNULL(COMMAND,'') AS COMMAND, TIME, IFNULL(STATE,'') AS STATE, IFNULL(INFO,'') AS INFO FROM information_schema.PROCESSLIST WHERE ID = ${FAKE_NO_PROC_ID:-0}" ]; then
       exit 0
     fi
-    emit_rows '9\tapp\t10.0.0.2:5555\tbusiness\tSleep\t12\t\t'
+    if [ "${FAKE_EMPTY_DB:-0}" = "1" ]; then
+      emit_rows '9\tapp\t10.0.0.2:5555\t\tSleep\t12\t\t'
+    else
+      emit_rows '9\tapp\t10.0.0.2:5555\tbusiness\tSleep\t12\t\t'
+    fi
     ;;
   "SELECT User, Host, plugin, account_locked FROM mysql.user"*)
     emit_table 'User\tHost\tplugin\taccount_locked' 'root\tlocalhost\tcaching_sha2_password\tN' 'app\t%\tmysql_native_password\tN' 'anon\t%\t\tN'
@@ -331,6 +335,8 @@ assert_not_contains "$out" "supersecret"
 out=$("$ENTRY" processlist --json 2>/dev/null)
 assert_contains "$out" '"command":"Query"'
 assert_not_contains "$out" "supersecret"
+# 空 DB 的中间列不能错位
+assert_contains "$out" '"id":"10","user":"app","host":"10.0.0.3:5555","db":"","command":"Query","time":"5","state":"","info":"SELECT 1"' "processlist preserves empty DB field"
 
 # CASE: replication 主从解析 / 多通道 / 老版本回退
 out=$("$ENTRY" replication --json 2>/dev/null)
@@ -343,6 +349,8 @@ assert_contains "$out" '"lag_seconds":null'
 out=$(FAKE_OLD=1 "$ENTRY" replication --json 2>/dev/null)
 assert_contains "$out" '"source":"SLAVE"'
 assert_contains "$out" '"source_host":"10.0.0.1"'
+assert_contains "$out" '"last_io_error":""' "replication empty middle error field preserved"
+assert_contains "$out" '"sql_running_state":"Waiting for master"' "replication state after empty fields preserved"
 
 # CASE: gtid / binlog
 out=$("$ENTRY" gtid --json 2>/dev/null)
@@ -483,6 +491,9 @@ assert_eq 5 "$rc" "restore refuses tampered backup"
 out=$("$ENTRY" kill 9 2>/dev/null)
 assert_contains "$out" "dry-run"
 assert_contains "$out" "KILL 9"
+# 空 DB 字段时 kill 目标信息不能错位
+out=$(FAKE_EMPTY_DB=1 "$ENTRY" kill 9 --json 2>/dev/null)
+assert_contains "$out" '"db":"","command":"Sleep","time":"12"' "kill preserves empty DB field"
 assert_not_contains "$(cat "$FAKE_LOG")" "SQL:KILL 9"
 out=$("$ENTRY" kill 9 --query --apply 2>/dev/null)
 assert_contains "$out" "KILL QUERY 9"

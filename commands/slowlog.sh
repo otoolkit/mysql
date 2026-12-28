@@ -25,7 +25,7 @@ _slowlog_table() {
   if [ "$__json" != "1" ]; then
     printf 'START_TIME\tUSER_HOST\tQUERY_TIME\tLOCK_TIME\tROWS_SENT\tROWS_EXAMINED\tDB\tSQL\n'
   fi
-  while IFS=$'\t' read -r __start __user __qtime __lock __rsent __rexam __db __sqltext; do
+  while IFS=$'\037' read -r __start __user __qtime __lock __rsent __rexam __db __sqltext; do
     [ -n "$__start" ] || continue
     __masked=$(printf '%s' "$__sqltext" | mysql_mask_sql 120)
     if [ "$__json" = "1" ]; then
@@ -34,9 +34,7 @@ _slowlog_table() {
     else
       printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$__start" "$__user" "$__qtime" "$__lock" "$__rsent" "$__rexam" "$__db" "$__masked"
     fi
-  done <<EOF
-$__out
-EOF
+  done < <(printf '%s\n' "$__out" | tr $'\t' $'\037')
   if [ "$__json" = "1" ]; then printf '[%s]\n' "$__json_rows"; fi
   return 0
 }
@@ -84,7 +82,7 @@ _slowlog_file() {
   if [ "$__json" != "1" ]; then
     printf 'QUERY_TIME\tSTART_TIME\tROWS_EXAMINED\tSQL\n'
   fi
-  while IFS=$'\t' read -r __t __start __rows __sql; do
+  while IFS=$'\037' read -r __t __start __rows __sql; do
     [ -n "$__t" ] || continue
     __masked=$(printf '%s' "$__sql" | mysql_mask_sql 160)
     if [ "$__json" = "1" ]; then
@@ -93,9 +91,7 @@ _slowlog_file() {
     else
       printf '%s\t%s\t%s\t%s\n' "$__t" "$__start" "$__rows" "$__masked"
     fi
-  done <<EOF
-$__lines2
-EOF
+  done < <(printf '%s\n' "$__lines2" | tr $'\t' $'\037')
   if [ "$__json" = "1" ]; then printf '{"file":"%s","entries":[%s]}\n' "$(mysql_json_escape "$__path")" "$__json_rows"; fi
   return 0
 }

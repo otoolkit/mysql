@@ -24,7 +24,7 @@ cmd_processlist() {
     printf 'ID\tUSER\tHOST\tDB\tCOMMAND\tTIME\tSTATE\tINFO\n'
   fi
   local __id="" __user="" __host="" __db="" __cmd="" __time="" __state="" __info="" __masked=""
-  while IFS=$'\t' read -r __id __user __host __db __cmd __time __state __info; do
+  while IFS=$'\037' read -r __id __user __host __db __cmd __time __state __info; do
     [ -n "$__id" ] || continue
     __masked=$(printf '%s' "$__info" | mysql_mask_sql "$__max")
     if [ "$__json" = "1" ]; then
@@ -33,9 +33,7 @@ cmd_processlist() {
     else
       printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$__id" "$__user" "$__host" "$__db" "$__cmd" "$__time" "$__state" "$__masked"
     fi
-  done <<EOF
-$__out
-EOF
+  done < <(printf '%s\n' "$__out" | tr $'\t' $'\037')
   if [ "$__json" = "1" ]; then
     printf '[%s]\n' "$__json_rows"
   fi

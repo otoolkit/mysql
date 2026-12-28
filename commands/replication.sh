@@ -95,7 +95,7 @@ cmd_replication() {
   if [ "$__json" != "1" ]; then
     if [ "$__src" = "REPLICA" ]; then printf 'source: SHOW REPLICA STATUS\n'; else printf 'source: SHOW SLAVE STATUS\n'; fi
   fi
-  while IFS=$'\t' read -r __ch __host __port __io __sql __lag __ioerr __sqlerr __state __log __rpos __epos __gret __gexec __auto; do
+  while IFS=$'\037' read -r __ch __host __port __io __sql __lag __ioerr __sqlerr __state __log __rpos __epos __gret __gexec __auto; do
     [ -n "$__ch" ] || continue
     if [ "$__json" = "1" ]; then
       local __lag_json="null"
@@ -117,9 +117,7 @@ cmd_replication() {
       printf 'auto_position: %s\n' "${__auto:-}"
       printf '\n'
     fi
-  done <<EOF
-$__rows
-EOF
+  done < <(printf '%s\n' "$__rows" | tr $'\t' $'\037')
   if [ "$__json" = "1" ]; then
     printf '{"available":true,"configured":true,"source":"%s","rows":[%s]}\n' "$__src" "$__json_rows"
   fi

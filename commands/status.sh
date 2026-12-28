@@ -20,7 +20,7 @@ cmd_status() {
   local __st=""
   __st=$(mysql_query_try rows "SHOW GLOBAL STATUS WHERE Variable_name IN ('Uptime','Threads_connected','Threads_running','Questions','Slow_queries','Aborted_connects')" 2>/dev/null) || __st=""
   if [ -n "$__st" ]; then
-    while IFS=$'\t' read -r __name __val; do
+    while IFS=$'\037' read -r __name __val; do
       case "$__name" in
         Uptime) __uptime="$__val" ;;
         Threads_connected) __conn="$__val" ;;
@@ -29,9 +29,7 @@ cmd_status() {
         Slow_queries) __slow="$__val" ;;
         Aborted_connects) __abort="$__val" ;;
       esac
-    done <<EOF
-$__st
-EOF
+    done < <(printf '%s\n' "$__st" | tr $'\t' $'\037')
   fi
 
   if [ "$__json" = "1" ]; then

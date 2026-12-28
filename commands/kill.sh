@@ -24,9 +24,7 @@ cmd_kill() {
     return "$SK_PRECOND"
   fi
   local __pid="" __user="" __host="" __db="" __cmd="" __time="" __state="" __info="" __masked=""
-  IFS=$'\t' read -r __pid __user __host __db __cmd __time __state __info <<EOF
-$__out
-EOF
+  IFS=$'\037' read -r __pid __user __host __db __cmd __time __state __info < <(printf '%s\n' "$__out" | tr $'\t' $'\037')
   __masked=$(printf '%s' "$__info" | mysql_mask_sql 120)
   local __mode="KILL" __mode_l="kill"
   [ "$__query" = "1" ] && { __mode="KILL QUERY"; __mode_l="kill_query"; }

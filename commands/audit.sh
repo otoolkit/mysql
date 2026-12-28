@@ -15,7 +15,7 @@ _audit_accounts() {
   fi
   local __anon=0 __root_remote=0 __wild=0 __native=0 __total=0 __seen_plugin=0
   local __examples=""
-  while IFS=$'\t' read -r __anon_flag __host __user __plugin; do
+  while IFS=$'\037' read -r __anon_flag __host __user __plugin; do
     [ -n "$__host" ] || [ -n "$__user" ] || [ -n "$__anon_flag" ] || continue
     __total=$((__total + 1))
     if [ "$__anon_flag" = "1" ] || [ -z "$__user" ]; then
@@ -33,9 +33,7 @@ _audit_accounts() {
       __seen_plugin=1
       if [ "$__plugin" = "mysql_native_password" ]; then __native=$((__native + 1)); fi
     fi
-  done <<EOF
-$__out
-EOF
+  done < <(printf '%s\n' "$__out" | tr $'\t' $'\037')
   if [ "$__total" -eq 0 ]; then
     mysql_check_skip "mysql.user 中未读取到账号"
     return 0
@@ -77,7 +75,7 @@ _audit_config() {
     mysql_check_skip "无法读取安全配置变量（权限不足或版本差异）"
     return 0
   fi
-  while IFS=$'\t' read -r __name __val; do
+  while IFS=$'\037' read -r __name __val; do
     case "$__name" in
       local_infile) __local="$__val"; __seen_local=1 ;;
       secure_file_priv) __secure="$__val"; __seen_secure=1 ;;
@@ -90,9 +88,7 @@ _audit_config() {
       general_log) __general="$__val"; __seen_general=1 ;;
     esac
     __seen_any=1
-  done <<EOF
-$__out
-EOF
+  done < <(printf '%s\n' "$__out" | tr $'\t' $'\037')
   if [ "$__seen_any" != "1" ]; then
     mysql_check_skip "未返回安全配置变量，跳过配置基线检查"
     return 0

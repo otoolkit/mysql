@@ -84,7 +84,7 @@ _health_online() {
       local __x1="" __x2="" __x3="" __x4="" __x5="" __x6="" __x7="" __x8="" __x9=""
       __lag_warn=$(mysql_conf MYTB_REPL_LAG_WARN "60")
       mysql_is_number "$__lag_warn" || __lag_warn=60
-      while IFS=$'\t' read -r __ch __h __p __io __sql __lag __x1 __x2 __x3 __x4 __x5 __x6 __x7 __x8 __x9; do
+      while IFS=$'\037' read -r __ch __h __p __io __sql __lag __x1 __x2 __x3 __x4 __x5 __x6 __x7 __x8 __x9; do
         [ -n "$__ch" ] || continue
         if [ "$__io" != "Yes" ] || [ "$__sql" != "Yes" ]; then
           mysql_check_fail "复制通道 $__ch 线程异常: IO=$__io SQL=$__sql"
@@ -95,9 +95,7 @@ _health_online() {
         else
           mysql_check_ok "复制通道 $__ch 正常（延迟 $__lag 秒）"
         fi
-      done <<EOF
-$__rows
-EOF
+      done < <(printf '%s\n' "$__rows" | tr $'\t' $'\037')
     fi
   else
     if [ "$__role" = "replica" ]; then

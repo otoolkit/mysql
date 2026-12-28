@@ -46,6 +46,41 @@ case "${1:-}" in
     ;;
 esac
 
+# 单命令帮助：优先 help_<cmd>，缺失时回退注册表 usage/desc。
+_mytb_help_of() {
+  local __name=${1:-} __fn __u __d
+  __fn="help_$(printf '%s' "$__name" | tr '-' '_')"
+  if declare -F "$__fn" >/dev/null 2>&1; then
+    "$__fn"
+    return 0
+  fi
+  __u=$(mytb_cmd_get "$__name" usage 2>/dev/null) || return 1
+  __d=$(mytb_cmd_get "$__name" desc 2>/dev/null) || __d=""
+  printf 'Usage: %s %s\n\n%s\n' "$SK_PROG" "${__u:-$__name}" "$__d"
+  printf '\n%s\n' '退出码: 0 成功 / 1 失败 / 2 用法错 / 3 前置不满足 / 4 网络 / 5 校验失败'
+  return 0
+}
+if [ "${1:-}" = "help" ] && [ -n "${2:-}" ]; then
+  _mytb_help_of "$2" || { log_error "no such command: $2"; exit 2; }
+  exit 0
+fi
+if [ "$#" -ge 2 ]; then
+  case "$2" in
+    -h | --help)
+      _mytb_help_of "$1" || { log_error "no such command: $1"; exit 2; }
+      exit 0
+      ;;
+  esac
+fi
+if [ "$#" -ge 3 ]; then
+  case "$3" in
+    -h | --help)
+      _mytb_help_of "$1" || { log_error "no such command: $1"; exit 2; }
+      exit 0
+      ;;
+  esac
+fi
+
 __mytb_rc=0
 cli_run "$@" || __mytb_rc=$?
 mysql_op_log "${1:-}" "$__mytb_rc" "$((SECONDS - __mytb_t0))"
